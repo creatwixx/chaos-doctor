@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { once } from 'node:events';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import { diagnose } from './agent.js';
@@ -22,7 +23,11 @@ async function approve(commands: Command[]): Promise<boolean> {
     return false;
   }
   const terminal = createInterface({ input: process.stdin, output: process.stderr });
-  const answer = await terminal.question(`\nThe agent wants to run: ${text}\nAllow? [y/N] `);
+  // Ctrl+D closes the prompt without an answer, which counts as a no.
+  const answer = await Promise.race([
+    terminal.question(`\nThe agent wants to run: ${text}\nAllow? [y/N] `),
+    once(terminal, 'close').then(() => ''),
+  ]);
   terminal.close();
   return answer.trim().toLowerCase() === 'y';
 }
@@ -43,11 +48,11 @@ async function main(): Promise<number> {
     return values.help ? 0 : 2;
   }
 
-  if (!values.replay && process.platform !== 'linux') {
+  if (values.replay === undefined && process.platform !== 'linux') {
     // Fail before spending tokens: without systemd every tool would only report "command not found".
     throw new Error('live mode needs Linux with systemd; on this system use --replay <scenario>');
   }
-  const backend = values.replay ? replayBackend(loadFixture(values.replay)) : liveBackend();
+  const backend = values.replay === undefined ? liveBackend() : replayBackend(loadFixture(values.replay));
   // Progress goes to stderr, so stdout holds only the report.
   const log = (line: string) => console.error(line);
   const diagnosis = await diagnose(providersFromEnv(process.env), { backend, symptom, approve, log });
