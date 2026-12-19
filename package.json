@@ -1,0 +1,28 @@
+{
+  "name": "chaos-doctor",
+  "version": "0.1.0",
+  "description": "Something broke. It finds out why.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "chaos-doctor": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc",
+    "lint": "eslint .",
+    "test": "vitest run --dir test",
+    "eval": "vitest run --dir evals"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
