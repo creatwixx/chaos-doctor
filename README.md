@@ -93,26 +93,36 @@ flowchart LR
 - **No shell.** Every command is `execFile` with an argument array. There is no string to inject into.
 - **Validated input.** Unit names and hosts must match a strict pattern and can never start with a dash, so they cannot be read as flags. Invalid input goes back to the model as an error and nothing runs.
 - **Approval in code, not in the prompt.** `restart_service` runs only after you type `y` in the terminal, and you see the exact command first. Without an interactive terminal it is declined.
-- **Bounded.** Commands time out after 10 seconds, output is cut to 8,000 characters, and the agent stops after 12 tool steps.
+- **Bounded.** Commands time out after 10 seconds, output is cut to 8,000 characters, and after 11 rounds of tool calls further calls are refused, so the model must write its report.
 - **Tool output is untrusted.** A log line cannot trigger a restart on its own: the only tool that changes the device needs a human.
 
 ## Live mode and the lab
 
-Without `--replay` the tools run real commands on the local machine, which must be Linux with systemd. To try that on any OS with Docker, use the lab: a throwaway container with systemd and a fake `assistant-bot` service.
+Without `--replay` the tools run real commands on the local machine, which must be Linux with systemd. To try that on any OS with Docker, use the lab: a throwaway container with systemd and a fake `assistant-bot` service. Build the lab, break something, then copy the CLI in and run it there (the key comes from your `.env`):
 
 ```bash
 docker build -t chaos-lab lab
 docker run -d --name chaos-lab --hostname device-01 --privileged --cgroupns=host \
   -v /sys/fs/cgroup:/sys/fs/cgroup:rw --tmpfs /var/lib/assistant-bot:size=64m chaos-lab
 lab/break.sh crash-loop        # or disk-full, dns-down
+
+docker exec chaos-lab mkdir -p /opt/chaos-doctor
+docker cp dist chaos-lab:/opt/chaos-doctor/dist
+docker cp package.json chaos-lab:/opt/chaos-doctor/
+docker cp package-lock.json chaos-lab:/opt/chaos-doctor/
+docker exec -w /opt/chaos-doctor chaos-lab npm ci --omit=dev --ignore-scripts
+docker exec -it --env-file .env -w /opt/chaos-doctor chaos-lab \
+  node dist/cli.js "the assistant stopped replying on Telegram"
+
+docker rm -f chaos-lab         # when you are done
 ```
 
-The three fixtures were recorded from this container with `src/record.ts`, so they contain no personal hostnames, users or paths. A test checks that on every run.
+The three fixtures were recorded from this container with `src/record.ts`, so they contain no personal hostnames, users or paths. A test checks them for home-directory paths on every run.
 
 ## Tests and evals
 
 ```bash
-npm test         # 83 tests, no API key, no cost
+npm test         # no API key, no cost
 npm run eval     # 3 scenarios against a real model, needs a key
 ```
 
@@ -133,7 +143,9 @@ npm run eval     # 3 scenarios against a real model, needs a key
 - **The OpenAI provider has not been run against the real API.** Its response mapping is tested, but only Anthropic was used for the real runs and evals.
 - **Logs leave the device.** Tool output is sent to the model provider as-is. There is no redaction of secrets that may appear in a journal.
 - **`network_check` resolves any hostname the model asks for.** A hostile log line could try to use that to leak data through DNS lookups.
-- **Replay is stateless.** A replayed restart always succeeds and changes nothing afterwards.
+- **Replay is stateless and narrow.** A replayed restart always succeeds and changes nothing afterwards. A fixture knows only `assistant-bot.service` and the hosts that were recorded; anything else answers "no recording".
+- **A slow restart is reported as a timeout.** `systemctl restart` is cut off after 10 seconds like every command, but systemd finishes the job anyway, so the report can say "timed out" for a restart that worked.
+- **Malformed tool arguments from OpenAI end that provider's run.** Wrong values go back to the model as an error; arguments that are not valid JSON do not.
 - **Token usage of a failed provider is not counted** when the fallback takes over.
 - **Live mode needs permission to restart services**, in practice root.
 - `read_journal` always returns the last 50 lines, and only `.service` units are supported.
