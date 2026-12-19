@@ -52,5 +52,11 @@ export function replayBackend(fixture: Fixture): Backend {
 export function loadFixture(name: string): Fixture {
   // The name comes from the command line and becomes part of a path.
   if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`invalid scenario name: ${name}`);
-  return JSON.parse(readFileSync(new URL(`../fixtures/${name}.json`, import.meta.url), 'utf8')) as Fixture;
+  let text: string;
+  try {
+    text = readFileSync(new URL(`../fixtures/${name}.json`, import.meta.url), 'utf8');
+  } catch {
+    throw new Error(`unknown scenario: ${name} (see the fixtures folder)`);
+  }
+  return JSON.parse(text) as Fixture;
 }

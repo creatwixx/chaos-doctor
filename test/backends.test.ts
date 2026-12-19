@@ -58,4 +58,8 @@ describe('loadFixture', () => {
   it('rejects names that could escape the fixtures folder', () => {
     expect(() => loadFixture('../package')).toThrow('invalid scenario name');
   });
+
+  it('names the problem when the scenario does not exist', () => {
+    expect(() => loadFixture('no-such-scenario')).toThrow('unknown scenario: no-such-scenario');
+  });
 });

@@ -43,6 +43,10 @@ async function main(): Promise<number> {
     return values.help ? 0 : 2;
   }
 
+  if (!values.replay && process.platform !== 'linux') {
+    // Fail before spending tokens: without systemd every tool would only report "command not found".
+    throw new Error('live mode needs Linux with systemd; on this system use --replay <scenario>');
+  }
   const backend = values.replay ? replayBackend(loadFixture(values.replay)) : liveBackend();
   // Progress goes to stderr, so stdout holds only the report.
   const log = (line: string) => console.error(line);
