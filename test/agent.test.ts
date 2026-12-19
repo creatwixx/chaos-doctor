@@ -142,6 +142,13 @@ describe('runAgent', () => {
     expect(sent.at(-1)).toEqual([{ id: 'call-1', output: expect.stringContaining('Step limit reached'), isError: true }]);
   });
 
+  it('treats an answer with no text and no tool calls as a failure', async () => {
+    const { options } = setup();
+    const { provider } = scripted(() => ({ text: '  ' }));
+
+    await expect(runAgent(provider, options)).rejects.toThrow('the model returned an empty answer');
+  });
+
   it('gives up when the model keeps calling tools past the limit', async () => {
     const { options } = setup();
     const { provider } = scripted(() => ({ toolCalls: [call('disk_usage')] }));

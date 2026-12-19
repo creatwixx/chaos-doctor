@@ -50,7 +50,10 @@ export async function runAgent(provider: Provider, options: Options): Promise<Di
   for (let step = 1; ; step++) {
     usage.input += turn.usage.input;
     usage.output += turn.usage.output;
-    if (turn.toolCalls.length === 0) return { report: turn.text, provider: provider.name, steps: step, usage };
+    if (turn.toolCalls.length === 0) {
+      if (!turn.text.trim()) throw new Error('the model returned an empty answer');
+      return { report: turn.text, provider: provider.name, steps: step, usage };
+    }
     if (step > MAX_STEPS) throw new Error(`no diagnosis after ${MAX_STEPS} steps`);
 
     const results: ToolResult[] = [];
