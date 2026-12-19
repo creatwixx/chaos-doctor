@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Something broke. It finds out why.",
   "license": "MIT",
+  "private": true,
   "type": "module",
   "bin": {
     "chaos-doctor": "dist/cli.js"
