@@ -11,7 +11,9 @@ try {
   // No .env file: the keys come from the environment.
 }
 const providers = providersFromEnv(process.env);
-const scenarios = readdirSync(new URL('../fixtures', import.meta.url)).map((file) => file.replace('.json', ''));
+const scenarios = readdirSync(new URL('../fixtures', import.meta.url))
+  .filter((file) => file.endsWith('.json'))
+  .map((file) => file.replace('.json', ''));
 
 describe.skipIf(providers.length === 0)('the agent names the right root cause', () => {
   it.each(scenarios)('%s', { timeout: 300_000 }, async (scenario) => {
