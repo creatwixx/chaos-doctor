@@ -39,7 +39,7 @@ describe('replayBackend', () => {
   const backend = replayBackend({
     description: 'test',
     symptom: 'test',
-    expect: [],
+    expect: '',
     commands: { 'df -h': { stdout: 'Filesystem', stderr: '', code: 0 } },
   });
 

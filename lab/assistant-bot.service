@@ -1,0 +1,12 @@
+[Unit]
+Description=Assistant bot (Telegram bridge)
+# Never give up restarting, so a crash loop stays a crash loop.
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/local/bin/node /opt/assistant-bot/assistant-bot.mjs
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

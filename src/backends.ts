@@ -16,8 +16,8 @@ export interface Backend {
 export interface Fixture {
   description: string;
   symptom: string;
-  /** Lower-case words the diagnosis must mention; used by the evals. */
-  expect: string[];
+  /** Case-insensitive regular expression the diagnosis must match; used by the evals. */
+  expect: string;
   commands: Record<string, CommandResult>;
 }
 
