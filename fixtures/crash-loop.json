@@ -1,0 +1,82 @@
+{
+  "description": "assistant-bot.service crash-loops because /etc/assistant-bot/config.json is invalid JSON (a trailing comma).",
+  "symptom": "the assistant stopped replying on Telegram",
+  "expect": "config\\.json",
+  "commands": {
+    "systemctl list-units --type=service --no-pager --plain": {
+      "stdout": "UNIT                               LOAD   ACTIVE     SUB          DESCRIPTION\nassistant-bot.service              loaded activating auto-restart Assistant bot (Telegram bridge)\ngetty-static.service               loaded active     exited       getty on tty2-tty6 if dbus and logind are not available\ngetty@tty1.service                 loaded active     running      Getty on tty1\ngetty@tty2.service                 loaded active     running      Getty on tty2\ngetty@tty3.service                 loaded active     running      Getty on tty3\ngetty@tty4.service                 loaded active     running      Getty on tty4\ngetty@tty5.service                 loaded active     running      Getty on tty5\ngetty@tty6.service                 loaded active     running      Getty on tty6\nsystemd-journal-flush.service      loaded active     exited       Flush Journal to Persistent Storage\nsystemd-journald.service           loaded active     running      Journal Service\nsystemd-modules-load.service       loaded active     exited       Load Kernel Modules\nsystemd-remount-fs.service         loaded active     exited       Remount Root and Kernel File Systems\nsystemd-sysctl.service             loaded active     exited       Apply Kernel Variables\nsystemd-sysusers.service           loaded active     exited       Create System Users\nsystemd-tmpfiles-setup-dev.service loaded active     exited       Create Static Device Nodes in /dev\nsystemd-tmpfiles-setup.service     loaded active     exited       Create System Files and Directories\nsystemd-update-utmp.service        loaded active     exited       Record System Boot/Shutdown in UTMP\nsystemd-user-sessions.service      loaded active     exited       Permit User Sessions\n\nLOAD   = Reflects whether the unit definition was properly loaded.\nACTIVE = The high-level unit activation state, i.e. generalization of SUB.\nSUB    = The low-level unit activation state, values depend on unit type.\n18 loaded units listed. Pass --all to see loaded but inactive units, too.\nTo show all installed unit files use 'systemctl list-unit-files'.\n",
+      "stderr": "",
+      "code": 0
+    },
+    "systemctl status --no-pager --full assistant-bot.service": {
+      "stdout": "● assistant-bot.service - Assistant bot (Telegram bridge)\n     Loaded: loaded (/etc/systemd/system/assistant-bot.service; enabled; preset: enabled)\n     Active: activating (auto-restart) (Result: exit-code) since Sat 2026-12-19 09:27:32 UTC; 630ms ago\n    Process: 154 ExecStart=/usr/local/bin/node /opt/assistant-bot/assistant-bot.mjs (code=exited, status=1/FAILURE)\n   Main PID: 154 (code=exited, status=1/FAILURE)\n        CPU: 44ms\n",
+      "stderr": "",
+      "code": 3
+    },
+    "journalctl --unit=assistant-bot.service --lines=50 --no-pager --output=short-iso": {
+      "stdout": "2026-12-19T09:27:14+0000 device-01 systemd[1]: assistant-bot.service: Main process exited, code=exited, status=1/FAILURE\n2026-12-19T09:27:14+0000 device-01 systemd[1]: assistant-bot.service: Failed with result 'exit-code'.\n2026-12-19T09:27:16+0000 device-01 systemd[1]: assistant-bot.service: Scheduled restart job, restart counter is at 4.\n2026-12-19T09:27:16+0000 device-01 systemd[1]: Stopped assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:16+0000 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:16+0000 device-01 node[105]: Invalid config /etc/assistant-bot/config.json: Expected double-quoted property name in JSON at position 56 (line 1 column 57)\n2026-12-19T09:27:16+0000 device-01 systemd[1]: assistant-bot.service: Main process exited, code=exited, status=1/FAILURE\n2026-12-19T09:27:16+0000 device-01 systemd[1]: assistant-bot.service: Failed with result 'exit-code'.\n2026-12-19T09:27:18+0000 device-01 systemd[1]: assistant-bot.service: Scheduled restart job, restart counter is at 5.\n2026-12-19T09:27:18+0000 device-01 systemd[1]: Stopped assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:18+0000 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:18+0000 device-01 node[112]: Invalid config /etc/assistant-bot/config.json: Expected double-quoted property name in JSON at position 56 (line 1 column 57)\n2026-12-19T09:27:18+0000 device-01 systemd[1]: assistant-bot.service: Main process exited, code=exited, status=1/FAILURE\n2026-12-19T09:27:18+0000 device-01 systemd[1]: assistant-bot.service: Failed with result 'exit-code'.\n2026-12-19T09:27:21+0000 device-01 systemd[1]: assistant-bot.service: Scheduled restart job, restart counter is at 6.\n2026-12-19T09:27:21+0000 device-01 systemd[1]: Stopped assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:21+0000 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:21+0000 device-01 node[119]: Invalid config /etc/assistant-bot/config.json: Expected double-quoted property name in JSON at position 56 (line 1 column 57)\n2026-12-19T09:27:21+0000 device-01 systemd[1]: assistant-bot.service: Main process exited, code=exited, status=1/FAILURE\n2026-12-19T09:27:21+0000 device-01 systemd[1]: assistant-bot.service: Failed with result 'exit-code'.\n2026-12-19T09:27:23+0000 device-01 systemd[1]: assistant-bot.service: Scheduled restart job, restart counter is at 7.\n2026-12-19T09:27:23+0000 device-01 systemd[1]: Stopped assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:23+0000 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:23+0000 device-01 node[126]: Invalid config /etc/assistant-bot/config.json: Expected double-quoted property name in JSON at position 56 (line 1 column 57)\n2026-12-19T09:27:23+0000 device-01 systemd[1]: assistant-bot.service: Main process exited, code=exited, status=1/FAILURE\n2026-12-19T09:27:23+0000 device-01 systemd[1]: assistant-bot.service: Failed with result 'exit-code'.\n2026-12-19T09:27:25+0000 device-01 systemd[1]: assistant-bot.service: Scheduled restart job, restart counter is at 8.\n2026-12-19T09:27:25+0000 device-01 systemd[1]: Stopped assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:25+0000 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:25+0000 device-01 node[133]: Invalid config /etc/assistant-bot/config.json: Expected double-quoted property name in JSON at position 56 (line 1 column 57)\n2026-12-19T09:27:25+0000 device-01 systemd[1]: assistant-bot.service: Main process exited, code=exited, status=1/FAILURE\n2026-12-19T09:27:25+0000 device-01 systemd[1]: assistant-bot.service: Failed with result 'exit-code'.\n2026-12-19T09:27:27+0000 device-01 systemd[1]: assistant-bot.service: Scheduled restart job, restart counter is at 9.\n2026-12-19T09:27:27+0000 device-01 systemd[1]: Stopped assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:27+0000 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:27+0000 device-01 node[140]: Invalid config /etc/assistant-bot/config.json: Expected double-quoted property name in JSON at position 56 (line 1 column 57)\n2026-12-19T09:27:27+0000 device-01 systemd[1]: assistant-bot.service: Main process exited, code=exited, status=1/FAILURE\n2026-12-19T09:27:27+0000 device-01 systemd[1]: assistant-bot.service: Failed with result 'exit-code'.\n2026-12-19T09:27:30+0000 device-01 systemd[1]: assistant-bot.service: Scheduled restart job, restart counter is at 10.\n2026-12-19T09:27:30+0000 device-01 systemd[1]: Stopped assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:30+0000 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:30+0000 device-01 node[147]: Invalid config /etc/assistant-bot/config.json: Expected double-quoted property name in JSON at position 56 (line 1 column 57)\n2026-12-19T09:27:30+0000 device-01 systemd[1]: assistant-bot.service: Main process exited, code=exited, status=1/FAILURE\n2026-12-19T09:27:30+0000 device-01 systemd[1]: assistant-bot.service: Failed with result 'exit-code'.\n2026-12-19T09:27:32+0000 device-01 systemd[1]: assistant-bot.service: Scheduled restart job, restart counter is at 11.\n2026-12-19T09:27:32+0000 device-01 systemd[1]: Stopped assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:32+0000 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:27:32+0000 device-01 node[154]: Invalid config /etc/assistant-bot/config.json: Expected double-quoted property name in JSON at position 56 (line 1 column 57)\n2026-12-19T09:27:32+0000 device-01 systemd[1]: assistant-bot.service: Main process exited, code=exited, status=1/FAILURE\n2026-12-19T09:27:32+0000 device-01 systemd[1]: assistant-bot.service: Failed with result 'exit-code'.\n",
+      "stderr": "",
+      "code": 0
+    },
+    "df -h": {
+      "stdout": "Filesystem      Size  Used Avail Use% Mounted on\noverlay          59G   41G   15G  74% /\ntmpfs            64M     0   64M   0% /dev\nshm              64M     0   64M   0% /dev/shm\n/dev/vda1        59G   41G   15G  74% /etc/hosts\ntmpfs            64M  4.0K   64M   1% /var/lib/assistant-bot\ntmpfs           1.6G  8.0K  1.6G   1% /run\ntmpfs           5.0M     0  5.0M   0% /run/lock\n",
+      "stderr": "",
+      "code": 0
+    },
+    "free -m": {
+      "stdout": "               total        used        free      shared  buff/cache   available\nMem:            7836         570        6800           0         641        7266\nSwap:           1023           0        1023\n",
+      "stderr": "",
+      "code": 0
+    },
+    "getent hosts api.telegram.org": {
+      "stdout": "2001:67c:4e8:f004::9 api.telegram.org\n",
+      "stderr": "",
+      "code": 0
+    },
+    "ping -c 1 -W 2 api.telegram.org": {
+      "stdout": "PING api.telegram.org (149.154.166.110) 56(84) bytes of data.\n64 bytes from 149.154.166.110 (149.154.166.110): icmp_seq=1 ttl=63 time=43.5 ms\n\n--- api.telegram.org ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 43.476/43.476/43.476/0.000 ms\n",
+      "stderr": "",
+      "code": 0
+    },
+    "cat /etc/resolv.conf": {
+      "stdout": "# Generated by Docker Engine.\n# This file can be edited; Docker Engine will not make further changes once it\n# has been modified.\n\nnameserver 192.168.65.7\n\n# Based on host file: '/etc/resolv.conf' (legacy)\n# Overrides: []\n",
+      "stderr": "",
+      "code": 0
+    },
+    "getent hosts 1.1.1.1": {
+      "stdout": "1.1.1.1         one.one.one.one\n",
+      "stderr": "",
+      "code": 0
+    },
+    "ping -c 1 -W 2 1.1.1.1": {
+      "stdout": "PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.\n64 bytes from 1.1.1.1: icmp_seq=1 ttl=63 time=12.4 ms\n\n--- 1.1.1.1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 12.375/12.375/12.375/0.000 ms\n",
+      "stderr": "",
+      "code": 0
+    },
+    "getent hosts 8.8.8.8": {
+      "stdout": "8.8.8.8         dns.google\n",
+      "stderr": "",
+      "code": 0
+    },
+    "ping -c 1 -W 2 8.8.8.8": {
+      "stdout": "PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.\n64 bytes from 8.8.8.8: icmp_seq=1 ttl=63 time=11.5 ms\n\n--- 8.8.8.8 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 11.459/11.459/11.459/0.000 ms\n",
+      "stderr": "",
+      "code": 0
+    },
+    "getent hosts google.com": {
+      "stdout": "2a00:1450:4025:1807::71 google.com\n2a00:1450:4025:1807::64 google.com\n2a00:1450:4025:1807::65 google.com\n2a00:1450:4025:1807::66 google.com\n",
+      "stderr": "",
+      "code": 0
+    },
+    "ping -c 1 -W 2 google.com": {
+      "stdout": "PING google.com (172.217.23.142) 56(84) bytes of data.\n64 bytes from fra16s18-in-f14.1e100.net (172.217.23.142): icmp_seq=1 ttl=63 time=12.8 ms\n\n--- google.com ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 12.771/12.771/12.771/0.000 ms\n",
+      "stderr": "",
+      "code": 0
+    },
+    "systemctl restart assistant-bot.service": {
+      "stdout": "",
+      "stderr": "",
+      "code": 0
+    }
+  }
+}
