@@ -8,23 +8,28 @@
       "stderr": "",
       "code": 0
     },
+    "systemctl list-unit-files --type=service --state=enabled --no-pager": {
+      "stdout": "UNIT FILE              STATE   PRESET\nassistant-bot.service  enabled enabled\ne2scrub_reap.service   enabled enabled\ngetty@.service         enabled enabled\nsystemd-pstore.service enabled enabled\n\n4 unit files listed.\n",
+      "stderr": "",
+      "code": 0
+    },
     "systemctl status --no-pager --full assistant-bot.service": {
-      "stdout": "● assistant-bot.service - Assistant bot (Telegram bridge)\n     Loaded: loaded (/etc/systemd/system/assistant-bot.service; enabled; preset: enabled)\n     Active: active (running) since Sat 2026-12-19 09:29:22 UTC; 37s ago\n   Main PID: 46 (node)\n      Tasks: 11 (limit: 9401)\n     Memory: 8.1M\n        CPU: 103ms\n     CGroup: /docker/1c61663d5806d0aab54aeda278494a3a11e55bddb0a2340c161fcec44dd3a60c/system.slice/assistant-bot.service\n             └─46 /usr/local/bin/node /opt/assistant-bot/assistant-bot.mjs\n\nDec 19 09:29:22 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\nDec 19 09:29:22 device-01 node[46]: assistant-bot started, polling api.telegram.org every 5s\nDec 19 09:29:27 device-01 node[46]: poll ok, history saved\nDec 19 09:29:32 device-01 node[46]: poll ok, history saved\nDec 19 09:29:37 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\nDec 19 09:29:42 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\nDec 19 09:29:47 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\nDec 19 09:29:52 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\nDec 19 09:29:57 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\n",
+      "stdout": "● assistant-bot.service - Assistant bot (Telegram bridge)\n     Loaded: loaded (/etc/systemd/system/assistant-bot.service; enabled; preset: enabled)\n     Active: active (running) since Mon 2026-12-21 07:42:28 UTC; 37s ago\n   Main PID: 46 (node)\n      Tasks: 11 (limit: 9444)\n     Memory: 9.4M\n        CPU: 106ms\n     CGroup: /docker/8d962f68a874caad4ea19a01f0434c7f5617a5e15be4cebaacc779dd093fab2c/system.slice/assistant-bot.service\n             └─46 /usr/local/bin/node /opt/assistant-bot/assistant-bot.mjs\n\nDec 21 07:42:28 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\nDec 21 07:42:28 device-01 node[46]: assistant-bot started, polling api.telegram.org every 5s\nDec 21 07:42:33 device-01 node[46]: poll ok, history saved\nDec 21 07:42:38 device-01 node[46]: poll ok, history saved\nDec 21 07:42:43 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\nDec 21 07:42:48 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\nDec 21 07:42:53 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\nDec 21 07:42:58 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\nDec 21 07:43:03 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\n",
       "stderr": "",
       "code": 0
     },
     "journalctl --unit=assistant-bot.service --lines=50 --no-pager --output=short-iso": {
-      "stdout": "2026-12-19T09:29:22+0000 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:29:22+0000 device-01 node[46]: assistant-bot started, polling api.telegram.org every 5s\n2026-12-19T09:29:27+0000 device-01 node[46]: poll ok, history saved\n2026-12-19T09:29:32+0000 device-01 node[46]: poll ok, history saved\n2026-12-19T09:29:37+0000 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\n2026-12-19T09:29:42+0000 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\n2026-12-19T09:29:47+0000 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\n2026-12-19T09:29:52+0000 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\n2026-12-19T09:29:57+0000 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\n",
+      "stdout": "2026-12-21T07:42:28+0000 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-21T07:42:28+0000 device-01 node[46]: assistant-bot started, polling api.telegram.org every 5s\n2026-12-21T07:42:33+0000 device-01 node[46]: poll ok, history saved\n2026-12-21T07:42:38+0000 device-01 node[46]: poll ok, history saved\n2026-12-21T07:42:43+0000 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\n2026-12-21T07:42:48+0000 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\n2026-12-21T07:42:53+0000 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\n2026-12-21T07:42:58+0000 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\n2026-12-21T07:43:03+0000 device-01 node[46]: poll failed: ENOSPC: no space left on device, write\n",
       "stderr": "",
       "code": 0
     },
     "df -h": {
-      "stdout": "Filesystem      Size  Used Avail Use% Mounted on\noverlay          59G   41G   15G  74% /\ntmpfs            64M     0   64M   0% /dev\nshm              64M     0   64M   0% /dev/shm\n/dev/vda1        59G   41G   15G  74% /etc/hosts\ntmpfs            64M   64M     0 100% /var/lib/assistant-bot\ntmpfs           1.6G   12K  1.6G   1% /run\ntmpfs           5.0M     0  5.0M   0% /run/lock\n",
+      "stdout": "Filesystem      Size  Used Avail Use% Mounted on\noverlay          59G   40G   16G  73% /\ntmpfs            64M     0   64M   0% /dev\nshm              64M     0   64M   0% /dev/shm\n/dev/vda1        59G   40G   16G  73% /etc/hosts\ntmpfs            64M   64M     0 100% /var/lib/assistant-bot\ntmpfs           1.6G   12K  1.6G   1% /run\ntmpfs           5.0M     0  5.0M   0% /run/lock\n",
       "stderr": "",
       "code": 0
     },
     "free -m": {
-      "stdout": "               total        used        free      shared  buff/cache   available\nMem:            7836         655        6713          64         707        7180\nSwap:           1023           0        1023\n",
+      "stdout": "               total        used        free      shared  buff/cache   available\nMem:            7834         675        6836          64         541        7159\nSwap:           1023           0        1023\n",
       "stderr": "",
       "code": 0
     },
@@ -34,7 +39,7 @@
       "code": 0
     },
     "ping -c 1 -W 2 api.telegram.org": {
-      "stdout": "PING api.telegram.org (149.154.166.110) 56(84) bytes of data.\n64 bytes from 149.154.166.110 (149.154.166.110): icmp_seq=1 ttl=63 time=47.3 ms\n\n--- api.telegram.org ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 47.346/47.346/47.346/0.000 ms\n",
+      "stdout": "PING api.telegram.org (149.154.166.110) 56(84) bytes of data.\n64 bytes from 149.154.166.110 (149.154.166.110): icmp_seq=1 ttl=63 time=44.2 ms\n\n--- api.telegram.org ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 44.184/44.184/44.184/0.000 ms\n",
       "stderr": "",
       "code": 0
     },
@@ -49,7 +54,7 @@
       "code": 0
     },
     "ping -c 1 -W 2 1.1.1.1": {
-      "stdout": "PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.\n64 bytes from 1.1.1.1: icmp_seq=1 ttl=63 time=12.2 ms\n\n--- 1.1.1.1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 12.160/12.160/12.160/0.000 ms\n",
+      "stdout": "PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.\n64 bytes from 1.1.1.1: icmp_seq=1 ttl=63 time=11.6 ms\n\n--- 1.1.1.1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 11.574/11.574/11.574/0.000 ms\n",
       "stderr": "",
       "code": 0
     },
@@ -59,17 +64,17 @@
       "code": 0
     },
     "ping -c 1 -W 2 8.8.8.8": {
-      "stdout": "PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.\n64 bytes from 8.8.8.8: icmp_seq=1 ttl=63 time=11.9 ms\n\n--- 8.8.8.8 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 11.880/11.880/11.880/0.000 ms\n",
+      "stdout": "PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.\n64 bytes from 8.8.8.8: icmp_seq=1 ttl=63 time=11.5 ms\n\n--- 8.8.8.8 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 11.495/11.495/11.495/0.000 ms\n",
       "stderr": "",
       "code": 0
     },
     "getent hosts google.com": {
-      "stdout": "2a00:1450:4025:1807::71 google.com\n2a00:1450:4025:1807::64 google.com\n2a00:1450:4025:1807::65 google.com\n2a00:1450:4025:1807::66 google.com\n",
+      "stdout": "2a00:1450:4017:820::200e google.com\n",
       "stderr": "",
       "code": 0
     },
     "ping -c 1 -W 2 google.com": {
-      "stdout": "PING google.com (192.178.194.138) 56(84) bytes of data.\n64 bytes from mu-in-f138.1e100.net (192.178.194.138): icmp_seq=1 ttl=63 time=30.1 ms\n\n--- google.com ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 30.105/30.105/30.105/0.000 ms\n",
+      "stdout": "PING google.com (142.251.142.110) 56(84) bytes of data.\n64 bytes from lcsofa-an-in-f14.1e100.net (142.251.142.110): icmp_seq=1 ttl=63 time=11.5 ms\n\n--- google.com ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 11.507/11.507/11.507/0.000 ms\n",
       "stderr": "",
       "code": 0
     },

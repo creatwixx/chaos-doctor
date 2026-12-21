@@ -38,9 +38,10 @@ describe('tool input validation', () => {
 });
 
 describe('tool commands', () => {
-  it('lists services when service_status gets no unit', () => {
+  it('lists loaded and enabled services when service_status gets no unit', () => {
     expect(tool('service_status').commands({})).toEqual([
       ['systemctl', 'list-units', '--type=service', '--no-pager', '--plain'],
+      ['systemctl', 'list-unit-files', '--type=service', '--state=enabled', '--no-pager'],
     ]);
   });
 

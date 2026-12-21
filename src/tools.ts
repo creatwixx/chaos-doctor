@@ -42,11 +42,15 @@ export const tools: Tool[] = [
   {
     name: 'service_status',
     description:
-      'Show the systemd status of one service. Without "unit", list all loaded services instead: use that to find the unit name behind a symptom.',
+      'Show the systemd status of one service. Without "unit", list the loaded services and the services enabled to start at boot: use that to find the unit name behind a symptom. An enabled service that is missing from the loaded list is stopped.',
     parameters: schema(UNIT_PARAM, []),
     commands: (input) =>
       input.unit === undefined
-        ? [['systemctl', 'list-units', '--type=service', '--no-pager', '--plain']]
+        ? [
+            ['systemctl', 'list-units', '--type=service', '--no-pager', '--plain'],
+            // A cleanly stopped service is unloaded and missing from list-units; the enabled list still names it.
+            ['systemctl', 'list-unit-files', '--type=service', '--state=enabled', '--no-pager'],
+          ]
         : [['systemctl', 'status', '--no-pager', '--full', unit(input)]],
   },
   {

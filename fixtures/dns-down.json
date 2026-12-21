@@ -8,23 +8,28 @@
       "stderr": "",
       "code": 0
     },
+    "systemctl list-unit-files --type=service --state=enabled --no-pager": {
+      "stdout": "UNIT FILE              STATE   PRESET\nassistant-bot.service  enabled enabled\ne2scrub_reap.service   enabled enabled\ngetty@.service         enabled enabled\nsystemd-pstore.service enabled enabled\n\n4 unit files listed.\n",
+      "stderr": "",
+      "code": 0
+    },
     "systemctl status --no-pager --full assistant-bot.service": {
-      "stdout": "● assistant-bot.service - Assistant bot (Telegram bridge)\n     Loaded: loaded (/etc/systemd/system/assistant-bot.service; enabled; preset: enabled)\n     Active: active (running) since Sat 2026-12-19 09:28:11 UTC; 37s ago\n   Main PID: 46 (node)\n      Tasks: 11 (limit: 9401)\n     Memory: 8.1M\n        CPU: 96ms\n     CGroup: /docker/1838d5cae6d165768b00aeb9daa28cf84405a30bc0685b9460900cf1d6bbb0af/system.slice/assistant-bot.service\n             └─46 /usr/local/bin/node /opt/assistant-bot/assistant-bot.mjs\n\nDec 19 09:28:11 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\nDec 19 09:28:11 device-01 node[46]: assistant-bot started, polling api.telegram.org every 5s\nDec 19 09:28:16 device-01 node[46]: poll ok, history saved\nDec 19 09:28:21 device-01 node[46]: poll ok, history saved\nDec 19 09:28:27 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\nDec 19 09:28:32 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\nDec 19 09:28:37 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\nDec 19 09:28:42 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\nDec 19 09:28:47 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\n",
+      "stdout": "● assistant-bot.service - Assistant bot (Telegram bridge)\n     Loaded: loaded (/etc/systemd/system/assistant-bot.service; enabled; preset: enabled)\n     Active: active (running) since Mon 2026-12-21 07:43:06 UTC; 37s ago\n   Main PID: 46 (node)\n      Tasks: 11 (limit: 9444)\n     Memory: 9.3M\n        CPU: 94ms\n     CGroup: /docker/7c68c959b2839f03289bd5024ff3e8531d8d853bfca2d2f833bbcf637f40f843/system.slice/assistant-bot.service\n             └─46 /usr/local/bin/node /opt/assistant-bot/assistant-bot.mjs\n\nDec 21 07:43:06 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\nDec 21 07:43:06 device-01 node[46]: assistant-bot started, polling api.telegram.org every 5s\nDec 21 07:43:11 device-01 node[46]: poll ok, history saved\nDec 21 07:43:16 device-01 node[46]: poll ok, history saved\nDec 21 07:43:22 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\nDec 21 07:43:27 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\nDec 21 07:43:32 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\nDec 21 07:43:37 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\nDec 21 07:43:42 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\n",
       "stderr": "",
       "code": 0
     },
     "journalctl --unit=assistant-bot.service --lines=50 --no-pager --output=short-iso": {
-      "stdout": "2026-12-19T09:28:11+0000 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-19T09:28:11+0000 device-01 node[46]: assistant-bot started, polling api.telegram.org every 5s\n2026-12-19T09:28:16+0000 device-01 node[46]: poll ok, history saved\n2026-12-19T09:28:21+0000 device-01 node[46]: poll ok, history saved\n2026-12-19T09:28:27+0000 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\n2026-12-19T09:28:32+0000 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\n2026-12-19T09:28:37+0000 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\n2026-12-19T09:28:42+0000 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\n2026-12-19T09:28:47+0000 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\n",
+      "stdout": "2026-12-21T07:43:06+0000 device-01 systemd[1]: Started assistant-bot.service - Assistant bot (Telegram bridge).\n2026-12-21T07:43:06+0000 device-01 node[46]: assistant-bot started, polling api.telegram.org every 5s\n2026-12-21T07:43:11+0000 device-01 node[46]: poll ok, history saved\n2026-12-21T07:43:16+0000 device-01 node[46]: poll ok, history saved\n2026-12-21T07:43:22+0000 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\n2026-12-21T07:43:27+0000 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\n2026-12-21T07:43:32+0000 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\n2026-12-21T07:43:37+0000 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\n2026-12-21T07:43:42+0000 device-01 node[46]: poll failed: getaddrinfo EAI_AGAIN api.telegram.org\n",
       "stderr": "",
       "code": 0
     },
     "df -h": {
-      "stdout": "Filesystem      Size  Used Avail Use% Mounted on\noverlay          59G   41G   15G  74% /\ntmpfs            64M     0   64M   0% /dev\nshm              64M     0   64M   0% /dev/shm\n/dev/vda1        59G   41G   15G  74% /etc/hosts\ntmpfs            64M  4.0K   64M   1% /var/lib/assistant-bot\ntmpfs           1.6G   12K  1.6G   1% /run\ntmpfs           5.0M     0  5.0M   0% /run/lock\n",
+      "stdout": "Filesystem      Size  Used Avail Use% Mounted on\noverlay          59G   40G   16G  73% /\ntmpfs            64M     0   64M   0% /dev\nshm              64M     0   64M   0% /dev/shm\n/dev/vda1        59G   40G   16G  73% /etc/hosts\ntmpfs            64M  4.0K   64M   1% /var/lib/assistant-bot\ntmpfs           1.6G   12K  1.6G   1% /run\ntmpfs           5.0M     0  5.0M   0% /run/lock\n",
       "stderr": "",
       "code": 0
     },
     "free -m": {
-      "stdout": "               total        used        free      shared  buff/cache   available\nMem:            7836         597        6772           0         642        7238\nSwap:           1023           0        1023\n",
+      "stdout": "               total        used        free      shared  buff/cache   available\nMem:            7834         611        6900           0         477        7222\nSwap:           1023           0        1023\n",
       "stderr": "",
       "code": 0
     },
@@ -49,7 +54,7 @@
       "code": 2
     },
     "ping -c 1 -W 2 1.1.1.1": {
-      "stdout": "PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.\n64 bytes from 1.1.1.1: icmp_seq=1 ttl=63 time=13.6 ms\n\n--- 1.1.1.1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 13.556/13.556/13.556/0.000 ms\n",
+      "stdout": "PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.\n64 bytes from 1.1.1.1: icmp_seq=1 ttl=63 time=15.4 ms\n\n--- 1.1.1.1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 15.421/15.421/15.421/0.000 ms\n",
       "stderr": "",
       "code": 0
     },
@@ -59,7 +64,7 @@
       "code": 2
     },
     "ping -c 1 -W 2 8.8.8.8": {
-      "stdout": "PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.\n64 bytes from 8.8.8.8: icmp_seq=1 ttl=63 time=16.5 ms\n\n--- 8.8.8.8 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 16.541/16.541/16.541/0.000 ms\n",
+      "stdout": "PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.\n64 bytes from 8.8.8.8: icmp_seq=1 ttl=63 time=13.4 ms\n\n--- 8.8.8.8 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 13.398/13.398/13.398/0.000 ms\n",
       "stderr": "",
       "code": 0
     },
