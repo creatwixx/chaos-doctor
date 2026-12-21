@@ -13,28 +13,32 @@ A real run against the recorded `crash-loop` scenario (report shortened):
 ```text
 $ npx chaos-doctor --replay crash-loop "the assistant stopped replying on Telegram"
 [1] service_status {}
+[1] disk_usage {}
+[1] memory_usage {}
 [2] service_status {"unit":"assistant-bot.service"}
 [2] read_journal {"unit":"assistant-bot.service"}
-[2] disk_usage {}
-[2] memory_usage {}
-[2] network_check {"host":"api.telegram.org"}
+[3] network_check {"host":"api.telegram.org"}
 
-## Likely cause
-`/etc/assistant-bot/config.json` isn't valid JSON. The error is at line 1, column 57. Disk space,
-memory, internet access and DNS are all fine, so the file is the only problem.
+**Likely cause**
+The bot can't start because its config file `/etc/assistant-bot/config.json` contains broken JSON.
+systemd keeps restarting it and it keeps crashing, so nothing is left running to answer messages.
 
-## Evidence
-- Status: `Active: activating (auto-restart) (Result: exit-code)`
-- The same error appears in the log on every startup (restart counter has reached 11):
-  `node[154]: Invalid config /etc/assistant-bot/config.json: Expected double-quoted property name
+**Evidence**
+- `systemctl status assistant-bot.service`: `Active: activating (auto-restart) (Result: exit-code)`
+- The journal shows the same error on every attempt, 11 restarts so far:
+  `node[160]: Invalid config /etc/assistant-bot/config.json: Expected double-quoted property name
   in JSON at position 56 (line 1 column 57)`
+- I ruled out other causes: disk, memory and network/DNS are fine.
 
-## Proposed fix
-1. Check the file with `jq . /etc/assistant-bot/config.json` and fix the error around character 56.
-2. Restart the bot with `systemctl restart assistant-bot.service`, or tell me and I'll start the
-   restart for you to approve.
+**Proposed fix**
+1. Open `/etc/assistant-bot/config.json` and look at character 57 of line 1.
+2. Check the file with `jq . /etc/assistant-bot/config.json`. It should parse without errors.
+3. Restart the bot: `systemctl restart assistant-bot.service`.
 
-anthropic/claude-opus-5-5 · 3 steps · 9057 input + 1090 output tokens
+I didn't restart the service because the config is still broken and it would crash again straight
+away. Once you've fixed the file, tell me and I'll restart it and check the result.
+
+anthropic/claude-opus-5-5 · 4 steps · 15679 input + 1113 output tokens
 ```
 
 ## Quickstart
@@ -55,7 +59,7 @@ ANTHROPIC_API_KEY=your-key npx chaos-doctor --replay crash-loop "the assistant s
 | `disk-full` | The volume the bot writes to is 100% full | `the assistant stopped saving our conversation history` |
 | `dns-down` | DNS is broken while the network itself works | `the assistant stopped replying on Telegram` |
 
-Two scenarios share one symptom on purpose: the agent has to investigate, not guess. A run uses roughly 10,000 input and 1,000 output tokens.
+Two scenarios share one symptom on purpose: the agent has to investigate, not guess. A run uses roughly 10,000 to 16,000 input and 1,000 output tokens.
 
 ## How it works
 
@@ -81,7 +85,7 @@ flowchart LR
 
 | Tool | Commands | Writes? |
 |---|---|---|
-| `service_status` | `systemctl status` or `systemctl list-units` | no |
+| `service_status` | `systemctl status`, or `systemctl list-units` and `list-unit-files` (enabled) | no |
 | `read_journal` | `journalctl` (last 50 lines of one unit) | no |
 | `disk_usage` | `df -h` | no |
 | `memory_usage` | `free -m` | no |
