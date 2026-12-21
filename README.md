@@ -70,7 +70,7 @@ npm install
 ANTHROPIC_API_KEY=your-key npx chaos-doctor --replay crash-loop "the assistant stopped replying on Telegram"
 ```
 
-That is all. The rest of this section explains each step.
+That is all. The next section explains each step.
 
 ## Running it, step by step
 
