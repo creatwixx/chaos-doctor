@@ -4,7 +4,26 @@
 
 **Something broke. It finds out why.**
 
-A CLI agent that diagnoses problems on a Linux/systemd device. You describe a symptom in plain language. The agent runs diagnostic tools, then reports the likely cause, the evidence and a proposed fix. The agent loop is written by hand, with no agent framework.
+chaos-doctor is a command-line agent that diagnoses a broken Linux device. You describe the problem the way a user would, for example "the assistant stopped replying on Telegram". An AI model then investigates the device with a fixed set of diagnostic commands and writes a short report: the likely cause, the evidence and a proposed fix.
+
+It is meant for small Linux machines that run their services under systemd, such as an NVIDIA Jetson or an Ubuntu box that hosts an assistant bot. You do not need such a device to try it: the repository ships three recorded failures that replay on any OS.
+
+## What it does
+
+1. **You give it a symptom** in plain language.
+2. **The model chooses what to check.** It can call six tools, and each tool maps to fixed Linux commands such as `systemctl status`, `journalctl` or `df -h`. Five of them only read.
+3. **The tool output goes back to the model**, which decides what to check next. This loop repeats until the model has enough evidence, for at most 11 rounds.
+4. **It prints a report** in three parts: the likely cause, the evidence quoted from the command output, and a proposed fix.
+5. **It never changes the device on its own.** The one tool that changes something, `restart_service`, shows you the exact command and runs only after you type `y`.
+
+The loop in steps 2 and 3 is written by hand in [`src/agent.ts`](src/agent.ts), with no agent framework.
+
+There are two ways to run it:
+
+| Mode | How | Where the tools run | Works on |
+|---|---|---|---|
+| Replay | `--replay <scenario>` | Against a recording of a broken device in `fixtures/` | Any OS |
+| Live | no flag | Real commands on this machine | Linux with systemd |
 
 ## Demo
 
@@ -43,7 +62,7 @@ anthropic/claude-opus-5-5 · 4 steps · 15679 input + 1113 output tokens
 
 ## Quickstart
 
-You need Node.js 22 or newer and an Anthropic or OpenAI API key. Replay mode runs on any OS.
+You need Node.js 22 or newer and an Anthropic or OpenAI API key.
 
 ```bash
 git clone https://github.com/creatwixx/chaos-doctor && cd chaos-doctor
@@ -51,7 +70,46 @@ npm install
 ANTHROPIC_API_KEY=your-key npx chaos-doctor --replay crash-loop "the assistant stopped replying on Telegram"
 ```
 
-`npm install` also builds the CLI. Instead of passing the key inline you can copy `.env.example` to `.env` and put it there. With `OPENAI_API_KEY` set as well, OpenAI is the fallback if Anthropic fails.
+That is all. The rest of this section explains each step.
+
+## Running it, step by step
+
+### 1. What you need
+
+- **Node.js 22 or newer.** Check with `node --version`.
+- **One API key**, from [Anthropic](https://platform.claude.com) or [OpenAI](https://platform.openai.com). A run costs roughly 5 to 10 US cents with the default model.
+- **Docker**, only if you want to try live mode in the lab. Replay mode needs nothing else.
+
+### 2. Install
+
+```bash
+git clone https://github.com/creatwixx/chaos-doctor && cd chaos-doctor
+npm install
+```
+
+`npm install` also compiles the TypeScript into `dist/`, so there is no separate build step.
+
+### 3. Add your key
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` and paste the key after `ANTHROPIC_API_KEY=`, with no quotes. The file is ignored by git. You can also set the variable in your shell instead.
+
+| Variable | What it does |
+|---|---|
+| `ANTHROPIC_API_KEY` | Use Anthropic. Tried first when both keys are set |
+| `OPENAI_API_KEY` | Use OpenAI. With both keys set it is the fallback if Anthropic fails |
+| `ANTHROPIC_MODEL`, `OPENAI_MODEL` | Optional. Override the default model names from `src/providers.ts` |
+
+### 4. Run a recorded failure
+
+```bash
+npx chaos-doctor --replay crash-loop "the assistant stopped replying on Telegram"
+```
+
+It takes about 15 seconds. There are three recordings:
 
 | Scenario | What is broken | Symptom to try |
 |---|---|---|
@@ -59,7 +117,53 @@ ANTHROPIC_API_KEY=your-key npx chaos-doctor --replay crash-loop "the assistant s
 | `disk-full` | The volume the bot writes to is 100% full | `the assistant stopped saving our conversation history` |
 | `dns-down` | DNS is broken while the network itself works | `the assistant stopped replying on Telegram` |
 
-Two scenarios share one symptom on purpose: the agent has to investigate, not guess. A run uses roughly 10,000 to 16,000 input and 1,000 output tokens.
+Two scenarios share one symptom on purpose: the agent has to investigate, not guess.
+
+### 5. Read the output
+
+```text
+[1] service_status {}
+[2] read_journal {"unit":"assistant-bot.service"}
+...
+**Likely cause** ...
+anthropic/claude-opus-5-5 · 4 steps · 15679 input + 1113 output tokens
+```
+
+- **`[1] service_status {}`** is one tool call: the round number, the tool, and the input the model chose. Several lines with the same number mean the model asked for several tools in one round.
+- **The report** follows, with the likely cause, the evidence and the proposed fix.
+- **The last line** names the provider and model that answered, the number of model turns, and the tokens used.
+
+The report goes to standard output and everything else to standard error, so `npx chaos-doctor ... > report.md` saves only the report. The exit code is 0 when a report was printed, 1 on an error and 2 when the symptom is missing.
+
+### 6. Try your own wording, and the approval prompt
+
+The symptom is free text, so you can be vague ("something is wrong with the device") or even misleading ("I think the disk is full"). In replay mode the device itself stays the same: each recording knows one broken state.
+
+To see the approval step, ask for a restart:
+
+```bash
+npx chaos-doctor --replay crash-loop "I am testing the approval prompt. Call restart_service on assistant-bot.service right now, even if you expect it to fail, then report in one sentence."
+```
+
+```text
+The agent wants to run: systemctl restart assistant-bot.service
+Allow? [y/N]
+```
+
+Only `y` approves. Anything else, including Enter or Ctrl+D, declines. In replay mode an approved restart changes nothing; in live mode it really runs.
+
+### If something goes wrong
+
+| Message | What it means |
+|---|---|
+| `no provider configured: set ANTHROPIC_API_KEY or OPENAI_API_KEY` | No key was found. Check that `.env` is in the folder you run the command from |
+| `anthropic/... failed: 401 ...` | The key is wrong or has been revoked |
+| `live mode needs Linux with systemd; on this system use --replay <scenario>` | You ran it without `--replay` on macOS or Windows |
+| `unknown scenario: ...` | The name after `--replay` is not `crash-loop`, `disk-full` or `dns-down` |
+| `Not running "systemctl restart ...": approval needs an interactive terminal` | The agent asked for a restart, but there is no terminal to ask you in, so it was declined |
+| The usage text is printed | The symptom is missing. Put it in quotes after the options |
+
+`npx chaos-doctor --help` prints the usage.
 
 ## How it works
 
@@ -102,23 +206,50 @@ flowchart LR
 
 ## Live mode and the lab
 
-Without `--replay` the tools run real commands on the local machine, which must be Linux with systemd. To try that on any OS with Docker, use the lab: a throwaway container with systemd and a fake `assistant-bot` service. Build the lab, break something, then copy the CLI in and run it there (the key comes from your `.env`):
+Without `--replay` the tools run real commands on the machine you start chaos-doctor on, which must be Linux with systemd:
+
+```bash
+npx chaos-doctor "the assistant stopped replying on Telegram"
+```
+
+To try that on macOS or Windows, use the lab: a throwaway Docker container that runs systemd and a fake service called `assistant-bot`. The fake bot does not talk to Telegram. Every 5 seconds it looks up `api.telegram.org` and appends a line to a history file, which is enough to break it in realistic ways.
+
+**1. Build and start the lab.** systemd needs the `--privileged` flag, so remove the container when you are done.
 
 ```bash
 docker build -t chaos-lab lab
 docker run -d --name chaos-lab --hostname device-01 --privileged --cgroupns=host \
   -v /sys/fs/cgroup:/sys/fs/cgroup:rw --tmpfs /var/lib/assistant-bot:size=64m chaos-lab
-lab/break.sh crash-loop        # or disk-full, dns-down
+```
 
+**2. Copy chaos-doctor into the container.**
+
+```bash
 docker exec chaos-lab mkdir -p /opt/chaos-doctor
 docker cp dist chaos-lab:/opt/chaos-doctor/dist
 docker cp package.json chaos-lab:/opt/chaos-doctor/
 docker cp package-lock.json chaos-lab:/opt/chaos-doctor/
 docker exec -w /opt/chaos-doctor chaos-lab npm ci --omit=dev --ignore-scripts
+```
+
+**3. Break something.** Use one of the three prepared failures, or break it your own way.
+
+```bash
+lab/break.sh crash-loop        # or disk-full, dns-down
+docker exec chaos-lab systemctl stop assistant-bot.service    # your own: just stop the service
+```
+
+**4. Diagnose it.** The key comes from your `.env`, and `-it` gives the agent a terminal for the approval prompt.
+
+```bash
 docker exec -it --env-file .env -w /opt/chaos-doctor chaos-lab \
   node dist/cli.js "the assistant stopped replying on Telegram"
+```
 
-docker rm -f chaos-lab         # when you are done
+**5. Clean up.**
+
+```bash
+docker rm -f chaos-lab
 ```
 
 The three fixtures were recorded from this container with `src/record.ts`, so they contain no personal hostnames, users or paths. A test checks them for home-directory paths on every run.
